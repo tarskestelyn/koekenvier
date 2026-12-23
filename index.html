@@ -124,7 +124,7 @@ const room=/^#[a-z0-9]{12}$/.test(location.hash)?location.hash.slice(1):'';
 addEventListener('hashchange',()=>location.reload());
 // P = spelers, G = gedeeld spel (hoogste versie wint), mine = nicknames op deze gsm
 let P={},G=null,mine=[],lobby=true,cs=[],key,base,tick,klokVoor='',vorig='';
-const me=rid(6),K='kv-'+room;
+const t0=Date.now(),me=rid(6),K='kv-'+room;
 const newer=(a,b)=>!b||a.v>b.v||(a.v===b.v&&a.w>b.w);
 const lijst=()=>Object.entries(P).filter(([,p])=>!p.gone).map(([id,p])=>({id,...p})).sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1));
 const mijn=id=>mine.includes(id)&&P[id]&&!P[id].gone;
@@ -150,7 +150,7 @@ async function join(){
    // wat de server niet meer kent, sturen we na enkele seconden opnieuw
    setTimeout(()=>{if(G&&!heard.has(base+'g'))send('g',G,[c]);for(const id in P)if(!heard.has(base+'p/'+id))send('p/'+id,P[id],[c])},2500)});
   c.on('close',net);c.on('error',()=>{});return c})}
-function net(){const ok=cs.some(c=>c.connected);$('net').textContent=$('net2').textContent=room?(ok?'Verbonden met de anderen':'Verbinding zoeken...'):''}
+function net(){const ok=cs.some(c=>c.connected);$('net').textContent=$('net2').textContent=room?(ok?'Verbonden met de anderen':Date.now()-t0>9000?'Geen verbinding. Zet je wifi even uit en probeer met mobiele data.':'Verbinding zoeken...'):''}
 function stopKlok(){clearInterval(tick);tick=0}
 function klok(sec){const e=Date.now()+sec*1e3;stopKlok();const f=()=>{const r=Math.max(0,Math.ceil((e-Date.now())/1e3));$('klok').textContent=r?`Nog ${r} seconden`:'Tijd is om!';if(!r){stopKlok();navigator.vibrate?.(300)}};f();tick=setInterval(f,250)}
 function task(s,pool){if(!pool[s]?.length)pool[s]=shuf(T[s].map((_,i)=>i));return pool[s].pop()}
@@ -202,6 +202,6 @@ let zeker=0;$('nieuw').onclick=e=>{if(!zeker){zeker=1;e.target.textContent='Zeke
 $('fan').innerHTML=[['sB',-33],['cD',33],['hH',-13],['k10',13]].map(([c,r])=>face(c).replace('class="card top',`style="transform:rotate(${r}deg)" class="card`)).join('')+'<img src="kerstman.jpg" alt="">';
 $('snow').innerHTML=Array.from({length:16},(_,i)=>`<i style="left:${(i*37)%100}%;animation-duration:${9+i%7}s;animation-delay:-${i*1.3}s;scale:${.5+i%4*.25}"></i>`).join('');
 
-if(room){const o=ls.get(K);if(o){P=o.P||{};G=o.G;mine=o.mine||[];lobby=!(G&&mine.some(mijn))}join()}
+if(room){const o=ls.get(K);if(o){P=o.P||{};G=o.G;mine=o.mine||[];lobby=!(G&&mine.some(mijn))}join();setTimeout(net,9500)}
 draw();
 }</script></body></html>
